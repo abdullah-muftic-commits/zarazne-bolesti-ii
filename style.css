@@ -301,7 +301,18 @@ dialog::backdrop{background:#0b0710b8}
  .mode{padding:0 11px}
  #stage .face{left:122px;max-width:calc(100% - 186px)}
 }
-@media(prefers-reduced-motion:reduce){*,::before,::after{transition:none!important}.vital svg{animation:none!important}}
+/* motion */
+button:active,.option:active{transition-duration:.06s}
+.progress div{transform-origin:left}
+.inset{animation:pop .42s .18s cubic-bezier(.2,1.2,.35,1) backwards}
+.inset+.inset{animation-delay:.27s}
+.plate-inner{animation:pop .3s cubic-bezier(.2,.9,.25,1)}
+#proc:not([hidden]),#monitor:not([hidden]){animation:pop .3s cubic-bezier(.2,.9,.25,1)}
+@keyframes pop{from{opacity:0;scale:.82}}
+dialog[open]{opacity:1;translate:0 0;transition:opacity .22s,translate .32s cubic-bezier(.2,.9,.25,1)}
+dialog::backdrop{transition:background .22s}
+@starting-style{dialog[open]{opacity:0;translate:0 28px}dialog[open]::backdrop{background:#0b071000}}
+@media(prefers-reduced-motion:reduce){*,::before,::after{transition:none!important}.vital svg,.inset,.plate-inner,#proc,#monitor{animation:none!important}}
 @media print{header,#stage,.quick,.bar .row,.actions,.link,.tabs,#audioPanel{display:none!important}.grid{display:block}.card{overflow:visible}.result{break-inside:avoid}main{width:100%;padding:0}.hero::before{display:none}}
 
 /* ---- colour and character ---- */
