@@ -317,6 +317,19 @@ dialog::backdrop{transition:background .22s}
 @media(prefers-reduced-motion:reduce){*,::before,::after{transition:none!important}.vital svg,.inset,.plate-inner,#proc,#monitor{animation:none!important}}
 @media print{header,#stage,.quick,.bar .row,.actions,.link,.tabs,#audioPanel{display:none!important}.grid{display:block}.card{overflow:visible}.result{break-inside:avoid}main{width:100%;padding:0}.hero::before{display:none}}
 
+/* name screen and signed-in person */
+.gate{width:min(440px,100%);margin:clamp(8px,8vh,80px) auto 0;display:grid}
+.gate .mark{display:grid;place-items:center;width:60px;height:60px;margin-bottom:22px;border-radius:18px;background:#17130f;color:#fff}
+.gate h1+p{margin:12px 0 8px}
+.gate label{margin-top:16px;font-weight:700}
+.gate input{font:inherit;color:inherit;width:100%;min-height:54px;margin-top:6px;padding:0 16px;border:2px solid var(--line);border-radius:var(--rs);background:var(--card)}
+.gate input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.gate input[aria-invalid=true]{border-color:#b2320f}
+#nameError{min-height:24px;margin:8px 0;color:#b2320f;font-size:15px}
+.gate .muted{margin-top:18px}
+.me{flex:none;width:44px;height:44px;background:#17130f;color:#fff;font-size:14px}
+.me b{font-weight:700}
+
 /* ---- colour and character ---- */
 header{background:var(--sp)}
 .logo>span{background:#17130f;color:#fff;border-radius:14px}
