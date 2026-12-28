@@ -2,6 +2,27 @@ const refs=[["MSD · Parvoviroza pasa","https://www.msdvetmanual.com/digestive-s
 const $=s=>document.querySelector(s), pad=n=>String(n).padStart(2,'0'), esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 let idx=0,c,d,page=0,filter='',db={records:{},drafts:{}}
 try{db=JSON.parse(localStorage.getItem('vet3'))||db;idx=db.idx||0}catch{}
+const calm=matchMedia('(prefers-reduced-motion:reduce)')
+// Animate from a starting look to the normal one. Nothing depends on it finishing.
+function enter(el,from,duration=340,delay=0){if(el&&!calm.matches)el.animate([from,{}],{duration,delay,easing:'cubic-bezier(.2,.9,.25,1)',fill:'backwards'})}
+const rise={opacity:0,translate:'0 14px'}
+let shown={key:'',on:[]}
+// Only what changed since the last render moves: a new step slides in, a new choice pops.
+function settle(k){
+ const key=idx+':'+k,first=shown.key!==key,marks=[...document.querySelectorAll('.work .option.active,.work .tab.done')],id=e=>e.getAttribute('onclick')
+ if(first)enter($('.work .content'),rise)
+ else marks.filter(e=>!shown.on.includes(id(e))).forEach(e=>enter(e.querySelector('.num'),{scale:.3},420))
+ const graded=first&&k==='report'&&shown.key.startsWith(idx+':')
+ shown={key,on:marks.map(id)}
+ if(graded)countUp($('.score b'))
+}
+function countUp(el){
+ if(calm.matches)return
+ const total=+el.textContent,t0=performance.now()
+ enter($('.score'),{scale:.8,opacity:0},520)
+ const tick=()=>{if(!el.isConnected)return;const t=Math.min(1,(performance.now()-t0)/800);el.textContent=Math.round(total*(1-(1-t)**3));if(t<1)requestAnimationFrame(tick)}
+ tick();setTimeout(()=>el.textContent=total,900)
+}
 function save(){db.idx=idx;try{localStorage.setItem('vet3',JSON.stringify(db))}catch{}}
 function btn(t,fn,cl='',label=''){return '<button class="'+cl+'" onclick="'+fn+'" '+(label?'aria-label="'+label+'" title="'+label+'"':'')+'>'+t+'</button>'}
 function popup(title,html){$('#modal').innerHTML=`<div class="actions" style="margin:0 0 16px"><h2>${title}</h2>${btn(ic('X'),'closePop()','square','Zatvori')}</div>${html}`;$('dialog').showModal()}
@@ -28,7 +49,9 @@ chips()+`<div class="list">${cases.map((x,i)=>filter&&x.sp!==filter?'':caseCard(
 <div class="bykind">${Object.entries(species).map(([k,v])=>{const all=cases.map((x,i)=>i).filter(i=>cases[i].sp===k),ok=all.filter(i=>db.records[i]).length
 return `<div class="kind sp-${k}"><h2>${v}<small>${ok} / ${all.length}</small></h2><div class="tiles">${all.map(i=>{const r=db.records[i],s=status(i),t=r?r.score+' / 10':s?'U toku':'Nije započeto'
 return `<button class="tile ${s}" onclick="${r?'review':'go'}(${i})" aria-label="Slučaj ${pad(i+1)}, ${t}" title="${t}"><b>${pad(i+1)}</b>${s?`<small>${r?r.score+'/10':'u toku'}</small>`:''}</button>`}).join('')}</div></div>`}).join('')}</div>
-<p class="muted">Podaci se čuvaju samo u ovom pregledniku. Odaberi riješen slučaj za pregled ili ponavljanje.</p>`)}
+<p class="muted">Podaci se čuvaju samo u ovom pregledniku. Odaberi riješen slučaj za pregled ili ponavljanje.</p>`)
+;[...document.querySelectorAll('.item,.kind,.summary .big')].slice(0,16).forEach((e,i)=>enter(e,{opacity:0,translate:'0 18px'},380,i*24))
+enter($('.summary .progress div'),{scale:'0 1'},800,200)}
 const currentAreas=()=>window.examAreas(idx+1)
 const contextData=[
 '1 dan|Jedna doza vakcine|Dolazak iz legla prije 7 dana|Još jedno štene u leglu',
@@ -70,7 +93,7 @@ $('main').innerHTML=`<div class="hero"><div class="bar"><h1><span>Klinički slu�
 <div class="grid"><div class="patient"><div id="stage"><canvas tabindex="0" role="img" aria-label="3D model · ${species[c.sp]}. Koristi strelice za rotaciju."></canvas><div class="loading"><i></i>Učitavanje 3D modela…</div>${btn(ic('ScanLine',18)+' Oznake','togglePins()','mode','Prikaži ili sakrij oznake pregleda')}${btn(ic('Search',17)+' '+currentAreas()[0].label,'viewHead()','mode face',currentAreas()[0].title)}${currentAreas().map(({title},j)=>btn(ic('Plus'), 'examine('+j+')','pin',title)).join('')}${btn(ic('Maximize'),'expand()','expand','Proširi ili smanji prikaz')}<div class="hint">${ic('Rotate3D')} Povuci za rotaciju</div><div id="monitor" hidden></div><div id="proc" hidden></div><div class="tools">${btn(ic('Rotate3D'),'turntable()','turntable','Automatska rotacija')}${btn(ic('Plus'),'adjust(.15)','','Približi')}${btn(ic('Minus'),'adjust(-.15)','','Udalji')}${btn(ic('RotateCcw'),'adjust(0)','reset','Vrati pogled')}</div></div><div class="quick" role="group" aria-label="Prikazi pregleda"></div></div>
 <div class="card info"><div class="ident"><div><h2>${species[c.sp]===c.name?c.name:species[c.sp]+' · '+c.name.toLowerCase()}</h2><small>${c.age}, ${c.kg} kg</small></div></div><section class="story">${btn(historyPicture(idx+1)+ic('Maximize'),'story()','storyshot','Povećaj prikaz iz anamneze')}<div><h3>${ic('BookOpen')} Anamneza</h3><div id="extra"></div></div></section><section class="vitalbox" style="--beat:${60/c.v[1]||0}s"><h3>${ic('Activity')} Vitalni parametri</h3><div class="vitals">${['Temperatura','Puls','Disanje'].map((n,j)=>`<div class="vital"><small>${ic(['Thermometer','HeartPulse','Wind'][j],16)}${n}</small><b>${c.v[j]} <i>${j?'/min':'°C'}</i></b></div>`).join('')}</div>${c.v[0]==='–'?'<p>Pregled samo izdaleka zbog rizika od izlaganja.</p>':''}</section><section id="audioPanel"></section></div></div></div>
 <div class="card work"></div>`
-extra();pulsePanel();showModel(c);work()}
+extra();pulsePanel();showModel(c);shown.key='';work();enter($('.info'),rise);document.querySelectorAll('.quick button').forEach((e,i)=>enter(e,rise,340,60+i*50))}
 function togglePins(){if($('#stage .face').classList.contains('active'))window.viewHead();let on=$('#stage').classList.toggle('markers');$('#stage .mode').classList.toggle('active',on);$('#stage .mode').setAttribute('aria-pressed',on)}
 function expand(){$('#stage').classList.toggle('big')}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('dialog').open)$('#stage')?.classList.remove('big')})
@@ -89,7 +112,7 @@ if(k===1)body=`<h2>Diferencijalna dijagnoza</h2><p>Prvo odaberi najvjerovatniju 
 if(k===2)body=`<h2>Odabir uzorka</h2><p>Koji uzorak predlažeš za etiološku dijagnozu? Ako je potrebna službena intervencija, odaberi odgovarajući postupak.</p><div class="options">${sample.map((v,i)=>option(v,'sampleChoice('+i+')',i===d.s)).join('')}</div>`
 if(k===2)body+=sampleBox()
 if(k===3)body=`<h2>Terapija i mjere</h2><p>Odaberi prioritetni postupak za ovog pacijenta.</p><div class="options">${[0,1,2,3,4,5,6,7,8,9,10,13,11,12].map(i=>option(plans[i][0],'d.t='+i+';work()',i===d.t)).join('')}</div>${d.t>=0?'<div class="notice">'+plans[d.t][1]+'</div>':''}<h3><label for="rx">Recept ili obrazloženje odluke</label></h3><p class="muted">Za raspravu s nastavnikom. Navedi lijek, dozu, put primjene, interval i trajanje ili obrazloži zašto ne propisuješ lijek. Tekst se ne boduje automatski.</p><textarea id="rx" maxlength="2400" oninput="d.note=this.value;save()" placeholder="Upiši svoj prijedlog…">${esc(d.note)}</textarea>`
-$('.work').innerHTML='<div class="tabs">'+['Pregled','Dijagnoza','Uzorak','Terapija'].map((n,j)=>btn('<span class="num">'+(ok[j]?ic('Check',15):j+1)+'</span>'+n,'step('+j+')','tab '+(j===k?'on':ok[j]?'done':''))).join('')+'</div><div class="content">'+body+'<div class="actions">'+(k?btn(ic('ArrowLeft')+' Nazad','step('+(k-1)+')','outline'):'<small>Korak 1 od 4</small>')+btn(['Dijagnoza','Odabir uzorka','Terapija','Predaj odluke'][k]+ic('ArrowRight'),'next()','primary')+'</div></div>'}
+$('.work').innerHTML='<div class="tabs">'+['Pregled','Dijagnoza','Uzorak','Terapija'].map((n,j)=>btn('<span class="num">'+(ok[j]?ic('Check',15):j+1)+'</span>'+n,'step('+j+')','tab '+(j===k?'on':ok[j]?'done':''))).join('')+'</div><div class="content">'+body+'<div class="actions">'+(k?btn(ic('ArrowLeft')+' Nazad','step('+(k-1)+')','outline'):'<small>Korak 1 od 4</small>')+btn(['Dijagnoza','Odabir uzorka','Terapija','Predaj odluke'][k]+ic('ArrowRight'),'next()','primary')+'</div></div>';settle(k)}
 function next(){if(busy)return;stopScope();if(d.step===2&&d.s>=0&&d.collected!==d.s)return collect();let missing=[d.seen.length<3,!d.dx||d.dd.length!==2,d.s<0||d.collected!==d.s,d.t<0];let j=d.step===3?missing.indexOf(true):missing[d.step]?d.step:-1
 if(j>=0){step(j);return popup('Dovrši korak', ['Pregledaj sva tri prikaza.','Odaberi radnu dijagnozu i dvije alternative.','Odaberi uzorak i pokreni simulaciju uzorkovanja ili prijavi slučaj.','Odaberi terapijski postupak.'][j])}
 if(d.step<3)return step(d.step+1)
@@ -103,7 +126,7 @@ $('.work').innerHTML=`<div class="content"><div class="verdict"><div class="scor
 ${['Radna dijagnoza','Diferencijalna dijagnoza','Uzorak ili postupak','Terapija i mjere'].map((v,i)=>`<div class="result ${points[i]===[2,2,2,4][i]?'':'warning'}"><h3>${v} · ${points[i]} / ${[2,2,2,4][i]}</h3><p>Tvoj odgovor — ${[d.dx,d.dd.join(', '),sample[d.s],plans[d.t][0]][i]}</p><b>${['Predviđena dijagnoza — '+c.dx,'Moguće alternative — '+c.dd.join(', '),c.s.map(x=>sample[x]).join(' ili '),plans[c.t][0]][i]}</b>${i===3?'<p>'+plans[c.t][1]+'</p>':''}</div>`).join('')}
 ${d.observed?'<h3>Zapažanja pri pregledu</h3><p class="answer">'+esc(d.observed)+'</p>':''}
 ${d.note?'<h3>Za pregled s nastavnikom</h3><p class="answer">'+esc(d.note)+'</p>':''}<p class="muted">Bodovi se odnose na ponuđene odgovore u ovoj vježbi. Klinička sumnja zahtijeva potvrdu.</p>
-<div class="actions">${btn(ic('RotateCcw')+' Ponovi','retry()','outline')}${btn(ic('Printer')+' Ispiši','print()','link')}${btn('Sljedeći slučaj '+ic('ArrowRight'),'go(idx+1)','primary')}</div></div>`}
+<div class="actions">${btn(ic('RotateCcw')+' Ponovi','retry()','outline')}${btn(ic('Printer')+' Ispiši','print()','link')}${btn('Sljedeći slučaj '+ic('ArrowRight'),'go(idx+1)','primary')}</div></div>`;settle('report')}
 function review(i){let draft=db.drafts[i];if(!draft||draft.finished)return go(i);popup('Ponavljanje je u toku','<p>Prethodni rezultat je '+db.records[i].score+' / 10. Možeš nastaviti novi pokušaj.</p>'+btn('Nastavi','closePop();go('+i+')','primary'))}
 function retry(){delete db.drafts[idx];go(idx)}
 go(idx)
