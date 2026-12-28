@@ -14,7 +14,7 @@ const archiveLink='https://www.tiho-hannover.de/en/studies-education/centre-for-
 let current=-1,sound=null,stamp=0,scopeToken=0,graphID=0,busy=false,actionStamp=0
 function pulsePanel(){
  let restricted=c.t===0
- $('#audioPanel').innerHTML=`<div class="row"><h3>${ic('Stethoscope')} Auskultacija</h3>${btn('Snimci pasa '+ic('ChevronRight',16),'libraryClips()','link')}</div>
+ $('#audioPanel').innerHTML=`<div class="row"><h3>${ic('Stethoscope')} Auskultacija</h3>${c.sp==='dog'&&!restricted?btn('Snimci pasa '+ic('ChevronRight',16),'libraryClips()','link'):''}</div>
  ${restricted?'<small>Procjena s distance. U ovom slučaju nema kontaktnog pregleda.</small>':
  '<div class="switcher">'+['Pluća','Srce'].map((n,i)=>btn(ic(current===i?'Pause':'Play',16)+n+(d.heard?.[i]?' '+ic('Check',15):''),'listen('+i+')',current===i?'playing':'')).join('')+'</div>'}`
 }
@@ -49,7 +49,7 @@ function listen(j){
  let a=sound=new Audio(src);a.loop=true;a.volume=.74
  pulsePanel();bringPatient();window.focusModel?.('scope',j?4:3)
  $('#monitor').hidden=false
- $('#monitor').innerHTML=`<div class="audioname">${ic('AudioLines',21)}<span>${j?'Srce':'Pluća'} <small>· simulacija</small></span><strong id="count">0:00</strong></div><div class="wavebox"><canvas id="wave"></canvas></div><div class="kbd">${btn(ic('Pause',16)+' Zaustavi','stopScope()','stop')}${btn(j?'Slušaj pluća':'Slušaj srce','listen('+(1-j)+')','stop')}</div>`
+ $('#monitor').innerHTML=`<div class="audioname">${ic('AudioLines',21)}<span>${j?'Srce':'Pluća'} <small>· ${species[c.sp].toLowerCase()}, simulacija</small></span><strong id="count">0:00</strong></div><div class="wavebox"><canvas id="wave"></canvas></div><div class="kbd">${btn(ic('Pause',16)+' Zaustavi','stopScope()','stop')}${btn(j?'Slušaj pluća':'Slušaj srce','listen('+(1-j)+')','stop')}</div>`
  let failure=()=>{if(scopeToken===key){stopScope();popup('Reprodukcija nije uspjela','Provjeri zvuk u pregledniku i ponovo pokreni auskultaciju.')}}
  a.play().then(()=>{if(key!==scopeToken){a.pause();return}
  d.heard??=[false,false];d.heard[j]=true;save();pulsePanel();if(!d.finished&&d.step===0)work()
