@@ -104,7 +104,8 @@ main{padding:22px 0 80px}
 #proc .progress div{background:#fff}
 .audioname,.kbd{display:flex;align-items:center;gap:9px}
 .audioname strong{margin-left:auto;font-variant-numeric:tabular-nums}
-.audioname small{color:#d6cddd}
+.audioname small{color:#d6cddd;font-size:12px}
+.audioname span{white-space:nowrap}
 .wavebox{height:33px;margin:4px 0}
 .wavebox canvas{display:block;width:100%;height:100%}
 .kbd{justify-content:space-between}
