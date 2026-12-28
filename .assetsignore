@@ -1,0 +1,10 @@
+.git
+.github
+.gitignore
+.assetsignore
+.wrangler
+.dev.vars
+node_modules
+server
+worker.js
+wrangler.jsonc
