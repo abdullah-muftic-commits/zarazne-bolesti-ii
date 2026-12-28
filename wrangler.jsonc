@@ -6,5 +6,7 @@
   "assets": { "directory": "." },
   // The database lives in this Durable Object. The first deploy creates it, with nothing to set up.
   "durable_objects": { "bindings": [{ "name": "RECORDS", "class_name": "Records" }] },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Records"] }]
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Records"] }],
+  // Pull request previews get their own empty database, never the students' records.
+  "previews": { "durable_objects": { "bindings": [{ "name": "RECORDS", "class_name": "Records" }] } }
 }
